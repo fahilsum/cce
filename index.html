@@ -1,72 +1,154 @@
 <!DOCTYPE html>
 <html lang="id">
+<!-- https://github.com/fahilsum/cce -->
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="https://github.com/fahilsum/cce">
+  <meta name="description" content="Aplikasi web untuk enkripsi dan dekripsi Caesar Cipher serta analisis brute-force 25 pergeseran.">
   <title>Caesar Cipher Encryption</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
 </head>
 
 <body>
-  <button class="toggle-button" onclick="toggleMode()" aria-label="Toggle between encryption and decryption mode">
-    <i class="fas fa-exchange-alt"></i> Change Mode
-  </button>
+  <main class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="9" rx="2"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+            <circle cx="12" cy="15.5" r="1"></circle>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Caesar Cipher</h1>
+          <p class="brand-subtitle">Enkripsi &amp; Dekripsi Kriptografi Klasik</p>
+        </div>
+      </div>
 
-  <div id="encryptionSection" class="section fade-in">
-    <h1><i class="fas fa-lock"></i> Caesar Cipher Encryption</h1>
+      <div class="mode-switcher" role="tablist" aria-label="Pilih mode operasi">
+        <button type="button" id="encryptModeBtn" class="mode-tab active" role="tab" aria-selected="true" aria-controls="encryptionSection" onclick="setMode('encrypt')">
+          Enkripsi
+        </button>
+        <button type="button" id="decryptModeBtn" class="mode-tab" role="tab" aria-selected="false" aria-controls="decryptionSection" onclick="setMode('decrypt')">
+          Dekripsi
+        </button>
+      </div>
+    </header>
 
-    <label for="plaintext"><i class="fas fa-edit"></i> Masukkan Teks:</label>
-    <textarea id="plaintext" placeholder="Masukkan teks di sini..." aria-describedby="plaintext-help"></textarea>
-    <small id="plaintext-help" class="help-text">Teks asli yang akan dienkripsi.</small>
+    <section id="encryptionSection" class="panel fade-in" role="tabpanel" aria-labelledby="encryptModeBtn">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Enkripsi Teks</h2>
+          <p class="panel-description">Ubah plaintext menjadi ciphertext dengan kunci pergeseran alfabet.</p>
+        </div>
+        <span class="mode-badge">Mode Shift</span>
+      </div>
 
-    <label for="shift"><i class="fas fa-arrows-alt-h"></i> Masukkan Jumlah Pergeseran (1–25):</label>
-    <input type="number" id="shift" placeholder="Default 3" min="1" max="25" style="font-style: italic;" aria-describedby="shift-help">
-    <small id="shift-help" class="help-text">Jumlah langkah pergeseran huruf (1-25).</small>
+      <div class="field-group">
+        <div class="label-row">
+          <label for="plaintext">Masukkan Teks</label>
+          <span id="plaintextCount" class="meta-counter">0 karakter</span>
+        </div>
+        <textarea id="plaintext" rows="4" placeholder="Ketik atau tempel teks asli di sini..." aria-describedby="plaintext-help"></textarea>
+        <small id="plaintext-help" class="help-text">Huruf A–Z dan a–z akan digeser; angka, spasi, dan tanda baca tetap dipertahankan.</small>
+        <p id="encryptFeedback" class="field-feedback" role="alert" aria-live="polite"></p>
+      </div>
 
-    <button onclick="encryptMessage()" class="btn-primary">
-      <i class="fas fa-play"></i> Enkripsi
-    </button>
+      <div class="field-group slider-group">
+        <div class="label-row">
+          <label for="shift">Masukkan Jumlah Pergeseran</label>
+          <div class="shift-indicators" aria-live="polite">
+            <span id="shiftPreview" class="shift-map">A &rarr; D</span>
+            <span id="shiftValueBadge" class="shift-badge">+3</span>
+          </div>
+        </div>
 
-    <p><b><i class="fas fa-shield-alt"></i> Encrypted Message:</b></p>
-    <div id="encryptedMessage" class="box neumorphic" aria-live="polite"></div>
+        <div class="slider-wrapper">
+          <input type="range" id="shift" min="1" max="25" value="3" step="1" aria-describedby="shift-help" aria-valuetext="Pergeseran 3 huruf">
+          <div class="slider-scale" aria-hidden="true">
+            <span>1</span>
+            <span>7</span>
+            <span>13</span>
+            <span>19</span>
+            <span>25</span>
+          </div>
+        </div>
+        <small id="shift-help" class="help-text">Geser kiri atau kanan untuk menentukan jumlah langkah pergeseran huruf (1–25).</small>
+      </div>
 
-    <button onclick="copyText()" class="btn-secondary">
-      <i class="fas fa-copy"></i> Copy
-    </button>
-  </div>
+      <div class="action-row">
+        <button type="button" onclick="encryptMessage()" class="btn-primary">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="9" rx="2"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
+          Enkripsi
+        </button>
+        <button type="button" onclick="clearEncryption()" class="btn-ghost">Bersihkan</button>
+      </div>
 
-  <div id="decryptionSection" class="section hidden fade-in">
-    <h1><i class="fas fa-unlock"></i> Caesar Cipher Decryption</h1>
+      <div class="output-group">
+        <div class="output-header">
+          <span class="output-label">Hasil Enkripsi</span>
+          <button type="button" id="copyBtn" onclick="copyText()" class="btn-copy" aria-label="Salin hasil enkripsi">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="copyBtnText">Salin</span>
+          </button>
+        </div>
+        <div id="encryptedMessage" class="output-box" aria-live="polite" data-placeholder="Hasil enkripsi akan ditampilkan di sini."></div>
+      </div>
+    </section>
 
-    <label for="ciphertext"><i class="fas fa-edit"></i> Masukkan Ciphertext:</label>
-    <textarea id="ciphertext" placeholder="Masukkan ciphertext di sini..." aria-describedby="ciphertext-help"></textarea>
-    <small id="ciphertext-help" class="help-text">Teks terenkripsi yang akan didekripsi.</small>
+    <section id="decryptionSection" class="panel hidden fade-in" role="tabpanel" aria-labelledby="decryptModeBtn">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Dekripsi Brute Force</h2>
+          <p class="panel-description">Uji seluruh 25 kemungkinan pergeseran untuk menemukan plaintext asli.</p>
+        </div>
+        <span class="mode-badge">25 Shift</span>
+      </div>
 
-    <button onclick="bruteForce()" class="btn-primary">
-      <i class="fas fa-search"></i> Brute Force (25 Shift)
-    </button>
+      <div class="field-group">
+        <div class="label-row">
+          <label for="ciphertext">Masukkan Ciphertext</label>
+          <span id="ciphertextCount" class="meta-counter">0 karakter</span>
+        </div>
+        <textarea id="ciphertext" rows="4" placeholder="Tempel ciphertext yang akan didekripsi di sini..." aria-describedby="ciphertext-help"></textarea>
+        <small id="ciphertext-help" class="help-text">Semua kandidat hasil dekripsi dari Shift 1 hingga Shift 25 akan ditampilkan berurutan.</small>
+        <p id="decryptFeedback" class="field-feedback" role="alert" aria-live="polite"></p>
+      </div>
 
-    <div id="bruteForceResult" class="box neumorphic" aria-live="polite"></div>
-  </div>
+      <div class="action-row">
+        <button type="button" onclick="bruteForce()" class="btn-primary">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          Brute Force (25 Shift)
+        </button>
+        <button type="button" onclick="clearDecryption()" class="btn-ghost">Bersihkan</button>
+      </div>
 
-  <footer>
-    <a href="https://fahilsum.github.io/" target="_blank" aria-label="Visit creator's site">
-      <i class="fas fa-user"></i> @fahilsum
-    </a>
-  </footer>
+      <div class="output-group">
+        <div class="output-header">
+          <span class="output-label">Hasil Analisis Shift</span>
+          <span class="output-hint">Klik baris hasil untuk menyalin</span>
+        </div>
+        <div id="bruteForceResult" class="output-box brute-force-list" aria-live="polite" data-placeholder="Daftar kemungkinan dekripsi (Shift 1–25) akan ditampilkan di sini."></div>
+      </div>
+    </section>
+  </main>
 
-  <script src="assets/js/main.js"></script>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const sections = document.querySelectorAll('.section');
-      sections.forEach(section => {
-        section.classList.add('visible');
-      });
-    });
-  </script>
+  <script src="assets/script.js"></script>
 </body>
 
 </html>
